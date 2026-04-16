@@ -5,10 +5,12 @@ class LessonCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
+    required this.imageAsset,
   });
 
   final String title;
   final String description;
+  final String imageAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -32,35 +34,27 @@ class LessonCard extends StatelessWidget {
             height: 108,
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7D8F66), Color(0xFFD0B17C)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+              image: DecorationImage(
+                image: AssetImage(imageAsset),
+                fit: BoxFit.cover,
               ),
             ),
             child: Stack(
               children: [
-                Positioned(
-                  left: 14,
-                  top: 18,
-                  child: Container(
-                    width: 38,
-                    height: 58,
+                Positioned.fill(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0x6B4B3F2A),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 16,
-                  top: 16,
-                  child: Container(
-                    width: 52,
-                    height: 74,
-                    decoration: BoxDecoration(
-                      color: const Color(0x5FF9F0D8),
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(22),
+                      ),
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withValues(alpha: 0.10),
+                          Colors.black.withValues(alpha: 0.22),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
                     ),
                   ),
                 ),

@@ -18,13 +18,103 @@ class KanjiWritingPracticeData {
   final List<String> onyomi;
 }
 
-class KanjiWritingPracticeScreen extends StatelessWidget {
+class KanjiWritingPracticeScreen extends StatefulWidget {
   const KanjiWritingPracticeScreen({
     super.key,
     required this.data,
   });
 
   final KanjiWritingPracticeData data;
+
+  @override
+  State<KanjiWritingPracticeScreen> createState() =>
+      _KanjiWritingPracticeScreenState();
+}
+
+class _KanjiWritingPracticeScreenState extends State<KanjiWritingPracticeScreen> {
+  final List<List<Offset>> _strokes = [];
+  Size _canvasSize = Size.zero;
+
+  void _startStroke(Offset point) {
+    setState(() {
+      _strokes.add([point]);
+    });
+  }
+
+  void _appendStroke(Offset point) {
+    if (_strokes.isEmpty) {
+      _startStroke(point);
+      return;
+    }
+
+    setState(() {
+      _strokes.last.add(point);
+    });
+  }
+
+  void _clearCanvas() {
+    setState(() {
+      _strokes.clear();
+    });
+  }
+
+  Future<void> _checkAccuracy() async {
+    final validStrokes = _strokes.where((stroke) => stroke.length > 1).toList();
+    final totalPoints = validStrokes.fold<int>(
+      0,
+      (sum, stroke) => sum + stroke.length,
+    );
+
+    if (validStrokes.isEmpty || totalPoints < 12) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Write the kanji first'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final allPoints = validStrokes.expand((stroke) => stroke).toList();
+    final minX = allPoints.map((point) => point.dx).reduce((a, b) => a < b ? a : b);
+    final maxX = allPoints.map((point) => point.dx).reduce((a, b) => a > b ? a : b);
+    final minY = allPoints.map((point) => point.dy).reduce((a, b) => a < b ? a : b);
+    final maxY = allPoints.map((point) => point.dy).reduce((a, b) => a > b ? a : b);
+
+    final drawWidth = maxX - minX;
+    final drawHeight = maxY - minY;
+    final minExpectedStrokes = widget.data.strokeCount <= 2
+        ? 1
+        : widget.data.strokeCount - 2;
+    final isStrokeCountOk = validStrokes.length >= minExpectedStrokes &&
+        validStrokes.length <= widget.data.strokeCount + 2;
+    final isSizeOk = _canvasSize != Size.zero &&
+        drawWidth >= _canvasSize.width * 0.18 &&
+        drawHeight >= _canvasSize.height * 0.18;
+    final isCorrect = isStrokeCountOk && isSizeOk && totalPoints >= 18;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isCorrect
+              ? '${widget.data.kanji} correct'
+              : 'Try again. Write bigger and closer to ${widget.data.strokeCount} strokes.',
+        ),
+        backgroundColor: isCorrect
+            ? const Color(0xFF1E9E63)
+            : const Color(0xFFD80F35),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(milliseconds: 1100),
+      ),
+    );
+
+    if (isCorrect) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,21 +141,21 @@ class KanjiWritingPracticeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              _HeaderCard(data: data),
+              _HeaderCard(data: widget.data),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: _ReadingChip(
                       title: 'KUNYOMI',
-                      values: data.kunyomi,
+                      values: widget.data.kunyomi,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _ReadingChip(
                       title: 'ONYOMI',
-                      values: data.onyomi,
+                      values: widget.data.onyomi,
                     ),
                   ),
                 ],
@@ -84,38 +174,56 @@ class KanjiWritingPracticeScreen extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Text(
-                      'CLEAR CANVAS',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: const Color(0xFFD2143A),
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.3,
+                    GestureDetector(
+                      onTap: _clearCanvas,
+                      child: Text(
+                        'CLEAR CANVAS',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: const Color(0xFFD2143A),
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
-              _WritingCanvas(kanji: data.kanji),
+              _WritingCanvas(
+                kanji: widget.data.kanji,
+                strokes: _strokes,
+                onStrokeStart: _startStroke,
+                onStrokeUpdate: _appendStroke,
+                onSizeChanged: (size) {
+                  _canvasSize = size;
+                },
+              ),
               const SizedBox(height: 8),
               _StrokeGuide(
-                strokeCount: data.strokeCount,
-                kanji: data.kanji,
+                strokeCount: widget.data.strokeCount,
+                kanji: widget.data.kanji,
               ),
               const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD80F35),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
                   borderRadius: BorderRadius.circular(999),
-                ),
-                child: Center(
-                  child: Text(
-                    'Check Accuracy',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
+                  onTap: _checkAccuracy,
+                  child: Container(
+                    width: double.infinity,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD80F35),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Check Accuracy',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -124,7 +232,10 @@ class KanjiWritingPracticeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _BottomGhostButton(label: 'SKIP KANJI'),
+                    child: _BottomGhostButton(
+                      label: 'SKIP KANJI',
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -292,39 +403,102 @@ class _ReadingChip extends StatelessWidget {
 }
 
 class _WritingCanvas extends StatelessWidget {
-  const _WritingCanvas({required this.kanji});
+  const _WritingCanvas({
+    required this.kanji,
+    required this.strokes,
+    required this.onStrokeStart,
+    required this.onStrokeUpdate,
+    required this.onSizeChanged,
+  });
 
   final String kanji;
+  final List<List<Offset>> strokes;
+  final ValueChanged<Offset> onStrokeStart;
+  final ValueChanged<Offset> onStrokeUpdate;
+  final ValueChanged<Size> onSizeChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 180,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFFE2E0DE)),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _CanvasGuidePainter(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth, 180);
+        onSizeChanged(size);
+
+        return GestureDetector(
+          onPanStart: (details) => onStrokeStart(details.localPosition),
+          onPanUpdate: (details) => onStrokeUpdate(details.localPosition),
+          child: Container(
+            height: 180,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: const Color(0xFFE2E0DE)),
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _CanvasGuidePainter(),
+                  ),
+                ),
+                Center(
+                  child: Text(
+                    kanji,
+                    style: const TextStyle(
+                      fontSize: 84,
+                      color: Color(0x18A9A9B0),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _StrokeCanvasPainter(strokes),
+                  ),
+                ),
+              ],
             ),
           ),
-          Center(
-            child: Text(
-              kanji,
-              style: const TextStyle(
-                fontSize: 84,
-                color: Color(0x18A9A9B0),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
+  }
+}
+
+class _StrokeCanvasPainter extends CustomPainter {
+  const _StrokeCanvasPainter(this.strokes);
+
+  final List<List<Offset>> strokes;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFD2143A)
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    for (final stroke in strokes) {
+      if (stroke.length < 2) {
+        if (stroke.isNotEmpty) {
+          canvas.drawCircle(stroke.first, 4, paint..style = PaintingStyle.fill);
+          paint.style = PaintingStyle.stroke;
+        }
+        continue;
+      }
+
+      final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
+      for (var i = 1; i < stroke.length; i++) {
+        path.lineTo(stroke[i].dx, stroke[i].dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StrokeCanvasPainter oldDelegate) {
+    return oldDelegate.strokes != strokes;
   }
 }
 
@@ -450,30 +624,39 @@ class _BottomGhostButton extends StatelessWidget {
   const _BottomGhostButton({
     required this.label,
     this.highlighted = false,
+    this.onTap,
   });
 
   final String label;
   final bool highlighted;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 28,
-      decoration: BoxDecoration(
-        color: highlighted
-            ? const Color(0xFFE7E0FF)
-            : const Color(0xFFF0ECE8),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(999),
-      ),
-      child: Center(
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: highlighted
-                    ? const Color(0xFF8E82D2)
-                    : const Color(0xFF7E7771),
-                fontWeight: FontWeight.w800,
-              ),
+        child: Container(
+          height: 28,
+          decoration: BoxDecoration(
+            color: highlighted
+                ? const Color(0xFFE7E0FF)
+                : const Color(0xFFF0ECE8),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: highlighted
+                        ? const Color(0xFF8E82D2)
+                        : const Color(0xFF7E7771),
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ),
         ),
       ),
     );

@@ -10,6 +10,7 @@ class CourseLessonScreen extends StatefulWidget {
 }
 
 class _CourseLessonScreenState extends State<CourseLessonScreen> {
+  static const String _lessonHeroImage = 'assets/images/yama.jpg';
   _LessonModule _currentModule = _LessonModule.grammar;
   int _kanjiIndex = 0;
   int _listeningIndex = 0;
@@ -98,11 +99,17 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
 
   static const _listeningQuestions = [
     _ListeningQuestion(
+      title: 'Morning greeting at school',
       prompt: 'Listen and choose the correct greeting.',
+      context: 'Daily life conversation • N5',
+      imageAsset: 'assets/images/beauty scene.jpg',
       options: ['A', 'B', 'C', 'D', 'E', 'F'],
     ),
     _ListeningQuestion(
+      title: 'Small talk before class',
       prompt: 'Choose the response that matches the conversation.',
+      context: 'Everyday speaking • N5',
+      imageAsset: 'assets/images/challenge_intro.jpg',
       options: ['A', 'B', 'C'],
     ),
   ];
@@ -278,36 +285,76 @@ class _GrammarModule extends StatelessWidget {
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
-            height: 128,
+            height: 196,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF393646), Color(0xFF9B4E65)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x16000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 10),
+                ),
+              ],
             ),
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      _CourseLessonScreenState._lessonHeroImage,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0x99312B39),
+                          Color(0xCC6B3550),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                  ),
+                ),
                 Positioned(
-                  right: 16,
-                  top: 16,
-                  bottom: 16,
+                  right: 18,
+                  top: 20,
                   child: Container(
-                    width: 92,
+                    width: 96,
+                    height: 96,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.18),
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.ondemand_video_rounded,
-                      color: Colors.white,
-                      size: 34,
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.ondemand_video_rounded,
+                          color: Colors.white,
+                          size: 34,
+                        ),
+                        SizedBox(height: 8),
+                        Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -331,19 +378,89 @@ class _GrammarModule extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text(
-                        'TIE\u0302NG NHA\u0323T C\u0102N BA\u0309N',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        'TIENG NHAT CAN BAN',
+                        style: theme.textTheme.headlineSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        'Luyen tu N3',
+                        'Video lesson • N5 beginner',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.86),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.play_circle_fill_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '12 min',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x10000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Lesson progress',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: const Color(0xFF35303C),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '35%',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: const Color(0xFFE51639),
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: 0.35,
+                    minHeight: 8,
+                    backgroundColor: const Color(0xFFE9E4E8),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFFE51639),
+                    ),
                   ),
                 ),
               ],
@@ -508,16 +625,95 @@ class _ListeningModule extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                height: 132,
+                height: 164,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F7FA),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE4E1E7)),
+                  image: DecorationImage(
+                    image: AssetImage(question.imageAsset),
+                    fit: BoxFit.cover,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.library_music_rounded,
-                  color: Color(0xFF9197A4),
-                  size: 54,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0x662D2330),
+                              Color(0xB3362845),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 14,
+                      top: 14,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFE6E8),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Listening',
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: const Color(0xFFD61F45),
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 16,
+                      top: 18,
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.headphones_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            question.title,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            question.context,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 14),
@@ -647,9 +843,9 @@ class _ReadingModule extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '2gatsu 14ka wa, Nihon de wa Valentine no hi desu. '
-                  'Onna no hito ga suki na otoko no hito e chocolate nado no present o suru hi ni narimashita. '
-                  'Demo Burajiru de wa, 6gatsu 12nichi ga "Koibito no hi" to yobaremasu.',
+                  '2月14日は、日本ではバレンタインの日です。 '
+                  '女の人が好きな男の人へチョコレートなどのプレゼントをする日になりました。 '
+                  'でも、ブラジルでは、6月12日が「恋人の日」と呼ばれます。',
                   style: TextStyle(
                     fontSize: 15,
                     height: 1.7,
@@ -695,6 +891,29 @@ class _ReadingModule extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE51639),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+              child: const Text(
+                'Complete',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
             ),
           ),
         ],
@@ -906,10 +1125,16 @@ class _KanjiCardData {
 
 class _ListeningQuestion {
   const _ListeningQuestion({
+    required this.title,
     required this.prompt,
+    required this.context,
+    required this.imageAsset,
     required this.options,
   });
 
+  final String title;
   final String prompt;
+  final String context;
+  final String imageAsset;
   final List<String> options;
 }
